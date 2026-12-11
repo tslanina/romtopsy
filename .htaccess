@@ -1,0 +1,37 @@
+# Apache headers romtopsy.com is served with (cache and security), for hosting romtopsy yourself.
+
+Options -Indexes
+DirectoryIndex index.html
+
+# the app is ES modules without a build step: after an update a browser must not run old modules next to new
+# ones, so pages, scripts and data are revalidated every time (a quick 304 when unchanged)
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|mjs|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(png|svg)$">
+    Header set Cache-Control "max-age=86400"
+  </FilesMatch>
+</IfModule>
+
+# security headers (D203). The app works on the user's files in the browser only; the policy keeps that true
+# even if a crafted file ever got markup into a page: scripts only from this site (no inline script, no eval),
+# no requests to any other host (connect-src 'self': nothing can send a file out), images only from here or made
+# in the page (data: / blob: — the Ripper's previews), no plugins, no framing (clickjacking), no forms.
+# Inline styles stay allowed (style attributes and the <style> blocks of the two pages).
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType text/javascript .js .mjs
+  AddType application/json .json
+  AddType image/svg+xml .svg
+  AddType application/xml .xml
+</IfModule>

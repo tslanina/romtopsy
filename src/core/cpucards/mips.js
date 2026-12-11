@@ -1,0 +1,61 @@
+// CPU card (D215): MIPS — MIPS I–IV, the PlayStation's R3000A. Facts from the MIPS R4000 Microprocessor User's Manual,
+// the MIPS32 / MIPS64 architecture documents; the PlayStation from psx-spx (Martin Korth), the N64 from n64brew.
+
+export default {
+  family: 'mips',
+  variants: [['mips', 'MIPS', ['mips', 'mips-be']], ['psx', 'R3000A (PS1)', ['mips-psx']]],
+  name: { mips: 'MIPS', psx: 'MIPS R3000A (PlayStation)' },
+  bits: { mips: '32 / 64-bit', psx: '32-bit' },
+  intro: {
+    mips: 'The classic RISC (1985): the N64 (R4300i, 64-bit), arcade boards (Namco System 23, Midway Seattle / Vegas, Aleck64), routers and set-top boxes.',
+    psx: 'The PlayStation\'s CPU (33.9 MHz, MIPS I) with the GTE geometry coprocessor; also Namco System 11 / 12, Sony ZN, Konami System 573.',
+  },
+  registersNote: 'No flag register: compares write a register (`slt`), branches compare two registers.',
+  registers: [
+    ['$zero', { mips: '32 / 64', psx: '32' }, '**always 0**: `move` is `addu rd, rs, $zero`, `nop` is `sll $zero, $zero, 0`'],
+    ['$at', '', 'assembler temporary (pseudo-instructions use it)'],
+    ['$v0 $v1', '', 'return values'],
+    ['$a0–$a3', '', 'the first four arguments'],
+    ['$t0–$t9', '', 'temporaries, not saved'],
+    ['$s0–$s7', '', 'saved across calls'],
+    ['$k0 $k1', '', 'kept for the exception handler'],
+    ['$gp', '', 'global pointer: small data at `-0x7FF0($gp)`'],
+    ['$sp', '', '**stack pointer**, grows down'],
+    ['$fp ($s8)', '', 'frame pointer, or one more saved register'],
+    ['$ra', '', '**return address**: `jal` puts it here, `jr $ra` returns'],
+    ['HI LO', '', 'results of `mult` / `div` (`mflo` reads them)'],
+    ['PC', '', 'program counter'],
+    { name: '$f0–$f31', size: '', role: 'the FPU (COP1)', only: ['mips'] },
+    { name: 'COP0', size: '', role: 'system: Status, Cause, EPC (the exception\'s PC), BadVAddr; `mfc0` / `mtc0`', only: ['mips', 'psx'] },
+    { name: 'GTE (COP2)', size: '', role: 'the geometry engine: vectors `vxy0`…, matrices, `rtps` / `mvmva` commands', only: ['psx'] },
+  ],
+  short: [
+    ['Data', { mips: '32-bit, 64-bit on MIPS III+ (the N64: `ld`, `daddu`)', psx: '32-bit; no FPU' }],
+    ['Addresses', '32-bit: kseg0 0x80000000 (cached), kseg1 0xA0000000 (uncached) views of the first 512 MB'],
+    ['Byte order', { mips: 'either: the variants little- and big-endian (the N64 big)', psx: 'little-endian' }],
+    ['Instructions', 'all 32 bits, aligned'],
+  ],
+  memory: [
+    ['0xBFC00000', '**reset**: the boot ROM (uncached)'],
+    ['0x80000080', 'general exception vector (0xBFC00180 while booting); interrupts arrive here too'],
+    { address: '0x80000000', text: 'the PlayStation: main RAM (2 MB); a PS-X EXE loads at its header\'s address (often 0x80010000); the BIOS at 0xBFC00000', only: ['psx'] },
+    { address: '0x80000400', text: 'the N64: games load to RDRAM here, the entry in the cartridge header (at 0x08); the cartridge at 0xB0000000', only: ['mips'] },
+  ],
+  memoryNote: 'Here: Identify sets the Base of PS-X EXE files, N64 ROMs (`.z64` big-, `.n64` little-endian) and boot ROMs at 0xBFC00000.',
+  watch: [
+    '**Delay slot**: the instruction after every jump and branch runs before it (not marked in the listing).',
+    { psx: 'Load delay: the register a `lw` loads is not ready for the next instruction.' },
+    '`lui $a0, 0x8001` / `addiu $a0, $a0, -0x7CC0`: the low half is signed, so the high one is one more; here the address is shown on the `lui`.',
+    '`jalr $t9` and `jr $t0` are calls and jumps through registers: function pointers, switch tables.',
+  ],
+  habits: {
+    title: 'In MIPS programs',
+    items: [
+      'GCC functions open with `addiu $sp, $sp, -0x18` / `sw $ra, 0x14($sp)` and return with `lw $ra, 0x14($sp)` / `jr $ra` (the stack restored in its delay slot).',
+      { psx: 'BIOS calls: `jal 0xA0` / `0xB0` / `0xC0` with the function number in $t1.', mips: 'N64 games talk to the hardware through the uncached view (0xA4000000…: RSP, RDP, video, audio, PI).' },
+    ],
+  },
+  syntax: { mips: ['addiu $sp, $sp, -0x18 · sw $ra, 0x14($sp)', 'lui $a0, 0x8001 · jal 0x80012340 · jr $ra'], psx: ['addiu $sp, $sp, -0x18 · lw $ra, 0x14($sp) · jr $ra', 'mtc2 $a0, vxy0 · rtps sf · mvmva sf, rt * v0 + tr'] },
+  syntaxNote: 'GNU / LLVM syntax with the ABI register names, 0x numbers.',
+  source: { mips: 'MIPS R4000 Microprocessor User\'s Manual; MIPS32 / MIPS64 Architecture; the N64: n64brew.', psx: 'MIPS R3000 (LSI LR33000) documentation; the PlayStation and the GTE: psx-spx (Martin Korth).' },
+};

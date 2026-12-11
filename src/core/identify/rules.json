@@ -1,0 +1,352 @@
+{
+  "about": "romtopsy identification rules (D82). Hand-editable. Offsets: numbers or \"0x..\" strings, negative = from the end. Patterns: hex bytes, ?? = any. Functions named in 'extent', 'checksum', 'check' and 'size' live in src/core/identify/*.js.",
+  "formats": [
+    { "id": "png", "name": "PNG image", "ext": "png", "kind": "image", "magic": "89 50 4E 47 0D 0A 1A 0A", "extent": "png" },
+    { "id": "gif", "name": "GIF image", "ext": "gif", "kind": "image", "magic": "47 49 46 38 ?? 61", "extent": "gif" },
+    { "id": "jpeg", "name": "JPEG image", "ext": "jpg", "kind": "image", "magic": "FF D8 FF", "extent": "jpeg" },
+    { "id": "bmp", "name": "BMP image", "ext": "bmp", "kind": "image", "magic": "42 4D", "extent": "bmp" },
+    { "id": "riff", "name": "RIFF", "ext": "riff", "kind": "container", "magic": "52 49 46 46", "extent": "riff" },
+    { "id": "iff", "name": "IFF", "ext": "iff", "kind": "container", "magic": "46 4F 52 4D", "extent": "iff" },
+    { "id": "mod", "name": "MOD music (ProTracker family)", "ext": "mod", "kind": "music", "magic": "4D 2E 4B 2E", "magicAt": 1080, "extent": "mod" },
+    { "id": "mod-m!k!", "name": "MOD music (ProTracker family)", "ext": "mod", "kind": "music", "magic": "4D 21 4B 21", "magicAt": 1080, "extent": "mod" },
+    { "id": "mod-flt4", "name": "MOD music (StarTrekker)", "ext": "mod", "kind": "music", "magic": "46 4C 54 34", "magicAt": 1080, "extent": "mod" },
+    { "id": "mod-nchn", "name": "MOD music (n channels)", "ext": "mod", "kind": "music", "magic": "?? 43 48 4E", "magicAt": 1080, "extent": "mod" },
+    { "id": "xm", "name": "XM music (FastTracker 2)", "ext": "xm", "kind": "music", "magic": "45 78 74 65 6E 64 65 64 20 4D 6F 64 75 6C 65 3A 20", "extent": "xm" },
+    { "id": "s3m", "name": "S3M music (Scream Tracker 3)", "ext": "s3m", "kind": "music", "magic": "53 43 52 4D", "magicAt": 44, "extent": "s3m" },
+    { "id": "it", "name": "IT music (Impulse Tracker)", "ext": "it", "kind": "music", "magic": "49 4D 50 4D", "extent": "it" },
+    { "id": "midi", "name": "MIDI music", "ext": "mid", "kind": "music", "magic": "4D 54 68 64 00 00 00 06", "extent": "midi" },
+    { "id": "vgm", "name": "VGM music log", "ext": "vgm", "kind": "music", "magic": "56 67 6D 20", "extent": "vgm" },
+    { "id": "spc", "name": "SPC (SNES sound)", "ext": "spc", "kind": "music", "magic": "53 4E 45 53 2D 53 50 43 37 30 30 20 53 6F 75 6E 64 20 46 69 6C 65 20 44 61 74 61", "extent": "spc" },
+    { "id": "nsf", "name": "NSF (NES sound)", "ext": "nsf", "kind": "music", "magic": "4E 45 53 4D 1A", "extent": "nsf" },
+    { "id": "sid", "name": "SID (C64 sound)", "ext": "sid", "kind": "music", "magic": "?? 53 49 44 00", "extent": "sid" },
+    { "id": "gbs", "name": "GBS (Game Boy sound)", "ext": "gbs", "kind": "music", "magic": "47 42 53 01", "extent": "gbs" },
+    { "id": "ogg", "name": "Ogg stream", "ext": "ogg", "kind": "sound", "magic": "4F 67 67 53 00", "extent": "ogg" },
+    { "id": "flac", "name": "FLAC sound", "ext": "flac", "kind": "sound", "magic": "66 4C 61 43", "extent": "flac" },
+    { "id": "vag", "name": "VAG (PlayStation ADPCM)", "ext": "vag", "kind": "sound", "magic": "56 41 47 70", "extent": "vag" },
+    { "id": "vab", "name": "VAB sound bank (PlayStation)", "ext": "vab", "kind": "sound", "magic": "70 42 41 56", "extent": "vab" },
+    { "id": "upd7759", "name": "NEC uPD7759 sample ROM", "ext": "bin", "kind": "sound", "magic": "5A A5 69 55", "magicAt": 1, "extent": "upd7759" },
+    { "id": "zip", "name": "ZIP archive", "ext": "zip", "kind": "archive", "magic": "50 4B 03 04", "extent": "zip" },
+    { "id": "rnc", "name": "RNC ProPack (Rob Northen)", "ext": "rnc", "kind": "packed", "magic": "52 4E 43", "extent": "rnc", "unpack": "rnc" },
+    { "id": "gzip", "name": "gzip data", "ext": "gz", "kind": "archive", "magic": "1F 8B 08", "extent": "gzip", "unpack": "gzip" },
+    { "id": "elf", "name": "ELF executable", "ext": "elf", "kind": "executable", "magic": "7F 45 4C 46", "extent": "elf" },
+    { "id": "pe", "name": "Windows executable (PE)", "ext": "exe", "kind": "executable", "magic": "4D 5A", "extent": "pe" },
+    { "id": "hunk", "name": "Amiga executable (hunk)", "ext": "exe", "kind": "executable", "magic": "00 00 03 F3 00 00 00 00", "extent": "hunk" }
+  ],
+  "consoles": [
+    {
+      "id": "gb", "name": "Game Boy ROM",
+      "checks": [{ "at": "0x104", "bytes": "CE ED 66 66 CC 0D 00 0B 03 73 00 83 00 0C 00 0D 00 08 11 1F 88 89 00 0E" }],
+      "checksum": "gb",
+      "fields": [
+        { "name": "Title", "at": "0x134", "len": 15, "type": "ascii" },
+        { "name": "Color", "at": "0x143", "type": "u8", "values": { "128": "Game Boy Color (compatible)", "192": "Game Boy Color only" } },
+        { "name": "Cartridge type", "at": "0x147", "type": "hex8" },
+        { "name": "ROM size code", "at": "0x148", "type": "hex8" }
+      ],
+      "notes": "CPU: Sharp SM83; bank 0 at 0x0000, the switchable bank at 0x4000 (Base 0 shows banks 0 and 1)",
+      "disasm": { "cpu": "sm83", "base": "0" },
+      "tiles": "gb"
+    },
+    {
+      "id": "gba", "name": "Game Boy Advance ROM",
+      "checks": [{ "at": "0x04", "bytes": "24 FF AE 51 69 9A A2 21 3D 84 82 0A" }, { "at": "0xB2", "bytes": "96" }],
+      "checksum": "gba",
+      "fields": [
+        { "name": "Title", "at": "0xA0", "len": 12, "type": "ascii" },
+        { "name": "Game code", "at": "0xAC", "len": 4, "type": "ascii" },
+        { "name": "Maker", "at": "0xB0", "len": 2, "type": "ascii" }
+      ],
+      "disasm": { "cpu": "arm", "base": "0x08000000" }, "cpus": ["thumb"],
+      "tiles": "gba-4"
+    },
+    {
+      "id": "gba-homebrew", "name": "Game Boy Advance ROM (no Nintendo logo: homebrew)",
+      "checks": [{ "check": "gba-homebrew" }],
+      "checksum": "gba",
+      "fields": [
+        { "name": "Title", "at": "0xA0", "len": 12, "type": "ascii" },
+        { "name": "Game code", "at": "0xAC", "len": 4, "type": "ascii" },
+        { "name": "Maker", "at": "0xB0", "len": 2, "type": "ascii" }
+      ],
+      "notes": "The logo at 0x04 is missing: real hardware would not boot it, emulators and flash carts do",
+      "disasm": { "cpu": "arm", "base": "0x08000000" }, "cpus": ["thumb"],
+      "tiles": "gba-4",
+      "confidence": "medium"
+    },
+    {
+      "id": "nds", "name": "Nintendo DS ROM",
+      "checks": [{ "at": "0xC0", "bytes": "24 FF AE 51 69 9A A2 21 3D 84 82 0A" }],
+      "checksum": "nds",
+      "fields": [
+        { "name": "Title", "at": "0x00", "len": 12, "type": "ascii" },
+        { "name": "Game code", "at": "0x0C", "len": 4, "type": "ascii" },
+        { "name": "ARM9 ROM offset", "at": "0x20", "type": "hex32le" },
+        { "name": "ARM9 entry", "at": "0x24", "type": "hex32le" },
+        { "name": "ARM9 load address", "at": "0x28", "type": "hex32le" }
+      ],
+      "disasm": { "cpu": "arm", "base": "nds-arm9" }, "cpus": ["thumb", "thumb2"]
+    },
+    {
+      "id": "nes", "name": "NES ROM (iNES)",
+      "checks": [{ "at": 0, "bytes": "4E 45 53 1A" }],
+      "size": "ines",
+      "fields": [
+        { "name": "PRG ROM", "at": 4, "type": "u8x16k" },
+        { "name": "CHR ROM", "at": 5, "type": "u8x8k" },
+        { "name": "Mapper", "at": 6, "type": "ines-mapper" }
+      ],
+      "disasm": { "cpu": "6502", "base": "ines-prg" },
+      "tiles": "nes"
+    },
+    {
+      "id": "fds", "name": "Famicom Disk System image",
+      "checks": [{ "anyOf": [{ "at": 0, "bytes": "01 2A 4E 49 4E 54 45 4E 44 4F 2D 48 56 43 2A" }, { "at": 16, "bytes": "01 2A 4E 49 4E 54 45 4E 44 4F 2D 48 56 43 2A" }] }],
+      "notes": "CPU: Ricoh 2A03 (6502); each file of the disk loads at its own address (no single base)",
+      "cpus": ["6502"], "cpuCertain": true,
+      "tiles": "nes"
+    },
+    {
+      "id": "snes-lorom", "name": "Super Nintendo ROM (LoROM)",
+      "header": "0x7FC0", "copier": 512,
+      "checks": [{ "check": "snes-lorom" }],
+      "checksum": "snes",
+      "fields": [
+        { "name": "Title", "at": "+0x00", "len": 21, "type": "ascii" },
+        { "name": "Map mode", "at": "+0x15", "type": "hex8" },
+        { "name": "Chipset", "at": "+0x16", "type": "snes-chip" },
+        { "name": "Region", "at": "+0x19", "type": "u8", "values": { "0": "Japan", "1": "North America", "2": "Europe" } }
+      ],
+      "notes": "CPU: 65C816; ROM offset 0 at 0x808000 (banks of 32 KB at 0x8000)",
+      "disasm": { "cpu": "g65816-lorom", "base": "0x808000" }, "cpusBy": "snes-chip",
+      "tiles": "snes-4"
+    },
+    {
+      "id": "snes-hirom", "name": "Super Nintendo ROM (HiROM)",
+      "header": "0xFFC0", "copier": 512,
+      "checks": [{ "check": "snes-hirom" }],
+      "checksum": "snes",
+      "fields": [
+        { "name": "Title", "at": "+0x00", "len": 21, "type": "ascii" },
+        { "name": "Map mode", "at": "+0x15", "type": "hex8" },
+        { "name": "Chipset", "at": "+0x16", "type": "snes-chip" },
+        { "name": "Region", "at": "+0x19", "type": "u8", "values": { "0": "Japan", "1": "North America", "2": "Europe" } }
+      ],
+      "notes": "CPU: 65C816; ROM offset 0 at 0xC00000 (mirrored at 0x8000 of the banks 0x00-0x3F / 0x80-0xBF)",
+      "disasm": { "cpu": "g65816-hirom", "base": "0xC00000" }, "cpusBy": "snes-chip",
+      "tiles": "snes-4"
+    },
+    {
+      "id": "snes-dsp-fw", "name": "SNES DSP-n firmware (NEC uPD7725)",
+      "checks": [{ "check": "upd7725-fw" }],
+      "notes": "Program: 2048 words of 24 bits (3 bytes, little-endian); data ROM: 1024 x 16 bits at 0x1800",
+      "disasm": { "cpu": "upd7725", "base": "0" }
+    },
+    {
+      "id": "snes-st01x-fw", "name": "SNES ST010 / ST011 firmware (NEC uPD96050)",
+      "checks": [{ "check": "upd96050-fw" }],
+      "notes": "Program: 16384 words of 24 bits (3 bytes, little-endian); data ROM: 2048 x 16 bits at 0xC000",
+      "disasm": { "cpu": "upd96050", "base": "0" }
+    },
+    {
+      "id": "snes-cx4-rom", "name": "SNES Cx4 data ROM",
+      "checks": [{ "check": "cx4-rom" }],
+      "notes": "1024 values of 24 bits (little-endian): 1/x, square root, sine, arcsine, tangent, cosine tables (256 / 256 / 128 x 4). The Cx4 program is in the game ROM"
+    },
+    {
+      "id": "snes-st018-fw", "name": "SNES ST018 firmware (ARM)",
+      "checks": [{ "check": "st018-fw" }],
+      "notes": "ARM program 128 KB at 0x00000000, then 32 KB of data (0xA0000000 on the ARM side)",
+      "disasm": { "cpu": "arm", "base": "0" }
+    },
+    {
+      "id": "md", "name": "Mega Drive / Genesis ROM",
+      "checks": [{ "anyOf": [{ "at": "0x100", "text": "SEGA MEGA DRIVE" }, { "at": "0x100", "text": "SEGA GENESIS" }, { "at": "0x100", "text": "SEGA_MEGA_DRIVE" }, { "at": "0x101", "text": "SEGA MEGA DRIVE" }, { "at": "0x101", "text": "SEGA GENESIS" }, { "at": "0x100", "text": "SEGA " }] }],
+      "checksum": "md",
+      "fields": [
+        { "name": "System", "at": "0x100", "len": 16, "type": "ascii" },
+        { "name": "Title", "at": "0x150", "len": 48, "type": "ascii" },
+        { "name": "Serial", "at": "0x180", "len": 14, "type": "ascii" },
+        { "name": "Region", "at": "0x1F0", "len": 3, "type": "ascii" }
+      ],
+      "disasm": { "cpu": "68000", "base": "0" }, "cpus": ["z80"],
+      "tiles": "md"
+    },
+    {
+      "id": "32x", "name": "Sega 32X ROM",
+      "checks": [{ "at": "0x100", "text": "SEGA 32X" }],
+      "fields": [{ "name": "Title", "at": "0x150", "len": 48, "type": "ascii" }],
+      "disasm": { "cpu": "68000", "base": "0" }, "cpus": ["sh2", "z80"],
+      "tiles": "md"
+    },
+    {
+      "id": "segacd", "name": "Sega CD disc image",
+      "checks": [{ "anyOf": [{ "at": 0, "text": "SEGADISCSYSTEM" }, { "at": 16, "text": "SEGADISCSYSTEM" }] }],
+      "fields": [{ "name": "Title", "at": "0x150", "len": 48, "type": "ascii" }]
+    },
+    {
+      "id": "saturn", "name": "Sega Saturn disc image",
+      "checks": [{ "anyOf": [{ "at": 0, "text": "SEGA SEGASATURN" }, { "at": 16, "text": "SEGA SEGASATURN" }] }],
+      "fields": [{ "name": "Title", "at": "0x60", "len": 112, "type": "ascii" }],
+      "notes": "CPU: SH-2 (not in the disassembler)"
+    },
+    {
+      "id": "sms", "name": "Master System / Game Gear ROM",
+      "checks": [{ "anyOf": [{ "at": "0x7FF0", "text": "TMR SEGA" }, { "at": "0x3FF0", "text": "TMR SEGA" }, { "at": "0x1FF0", "text": "TMR SEGA" }] }],
+      "checksum": "sms",
+      "fields": [{ "name": "Region / system", "at": 0, "type": "sms-region" }],
+      "disasm": { "cpu": "z80", "base": "0" },
+      "tiles": "sms"
+    },
+    {
+      "id": "msx", "name": "MSX cartridge ROM",
+      "checks": [{ "check": "msx-header" }],
+      "fields": [
+        { "name": "Init", "type": "msx", "part": "init" },
+        { "name": "Statement", "type": "msx", "part": "statement" },
+        { "name": "Device", "type": "msx", "part": "device" },
+        { "name": "Text", "type": "msx", "part": "text" },
+        { "name": "Layout", "type": "msx", "part": "layout" }
+      ],
+      "notes": "CPU: Z80; the cartridge in pages 1-2 (0x4000-0xBFFF), \"AB\" + INIT / STATEMENT / DEVICE / TEXT at its start",
+      "disasm": { "cpu": "z80", "base": "msx", "entry": "msx" },
+      "tiles": "tms"
+    },
+    {
+      "id": "ngp", "name": "Neo Geo Pocket / Color ROM",
+      "checks": [{ "anyOf": [{ "at": 0, "text": "COPYRIGHT BY SNK CORPORATION" }, { "at": 0, "text": " LICENSED BY SNK CORPORATION" }] }],
+      "fields": [
+        { "name": "Title", "at": "0x24", "len": 12, "type": "ascii" },
+        { "name": "Start", "at": "0x1C", "type": "hex32le" },
+        { "name": "System", "at": "0x23", "type": "u8", "values": { "0": "Neo Geo Pocket", "16": "Neo Geo Pocket Color" } }
+      ],
+      "notes": "CPU: Toshiba TLCS-900/H; the cartridge is at 0x200000",
+      "disasm": { "cpu": "tlcs900h", "base": "0x200000" }, "cpus": ["z80"],
+      "tiles": "ngp"
+    },
+    {
+      "id": "ws", "name": "WonderSwan / Color ROM",
+      "checks": [{ "at": -16, "bytes": "EA" }, { "minSize": 65536 }],
+      "checksum": "ws",
+      "fields": [
+        { "name": "Publisher", "at": -6, "type": "hex8" },
+        { "name": "System", "at": -5, "type": "u8", "values": { "0": "WonderSwan", "1": "WonderSwan Color" } },
+        { "name": "Game", "at": -4, "type": "hex8" }
+      ],
+      "notes": "CPU: NEC V30MZ; the end of the ROM at 0xFFFFF, the CPU starts at 0xFFFF0",
+      "disasm": { "cpu": "v30mz", "base": "top20" },
+      "tiles": "ws",
+      "weak": true
+    },
+    {
+      "id": "vb", "name": "Virtual Boy ROM",
+      "checks": [{ "check": "v810-reset" }, { "minSize": 65536 }],
+      "fields": [
+        { "name": "Title", "at": "-0x220", "len": 20, "type": "sjis" },
+        { "name": "Maker", "at": "-0x207", "len": 2, "type": "ascii" },
+        { "name": "Game code", "at": "-0x205", "len": 4, "type": "ascii" }
+      ],
+      "disasm": { "cpu": "v810", "base": "top" },
+      "tiles": "vb",
+      "weak": true
+    },
+    {
+      "id": "n64", "name": "Nintendo 64 ROM",
+      "checks": [{ "anyOf": [{ "at": 0, "bytes": "80 37 12 40" }, { "at": 0, "bytes": "37 80 40 12" }, { "at": 0, "bytes": "40 12 37 80" }] }],
+      "fields": [{ "name": "Byte order", "at": 0, "type": "n64-order" }, { "name": "Title (z64 order)", "at": "0x20", "len": 20, "type": "ascii" }],
+      "notes": "CPU: NEC VR4300 (MIPS III); the boot code at 0x1000 runs at the entry point of the header (.v64 byte order: swap it first)",
+      "disasm": { "cpu": "n64-order", "base": "n64" }
+    },
+    {
+      "id": "psx-exe", "name": "PlayStation executable (PS-X EXE)",
+      "checks": [{ "at": 0, "text": "PS-X EXE" }],
+      "fields": [{ "name": "Entry point", "at": "0x10", "type": "hex32le" }, { "name": "Load address", "at": "0x18", "type": "hex32le" }],
+      "notes": "CPU: MIPS R3000A with the GTE; the file after its 2 KB header is loaded at the load address",
+      "disasm": { "cpu": "mips-psx", "base": "psx-exe" }
+    },
+    {
+      "id": "edc16-external", "name": "Bosch EDC16 external flash (at 0x800000)",
+      "checks": [{ "check": "edc16-external" }],
+      "fields": [{ "name": "Software number", "at": "0x10", "len": 10, "type": "ascii" }],
+      "notes": "CPU: Motorola MPC555 / MPC56x (PowerPC); this chip is at 0x800000, its code calls the internal flash (0x000000, a separate dump)",
+      "disasm": { "cpu": "ppc-mpc5xx", "base": "0x800000" }
+    },
+    {
+      "id": "gc-dol", "name": "GameCube / Wii executable (DOL)",
+      "checks": [{ "check": "gc-dol" }],
+      "fields": [{ "name": "Entry point", "at": "0xE0", "type": "hex32be" }, { "name": "Text 0 address", "at": "0x48", "type": "hex32be" }],
+      "notes": "CPU: IBM Gekko (GameCube) / Broadway (Wii), a PowerPC 750 with paired singles; each section loads at its own address (the Base puts the first text section there)",
+      "disasm": { "cpu": "ppc-gekko", "base": "dol" }
+    },
+    {
+      "id": "naomi-cart", "name": "Sega Naomi cartridge",
+      "checks": [{ "at": 0, "text": "NAOMI           " }],
+      "fields": [{ "name": "Title", "at": "0x30", "len": 32, "type": "ascii" }, { "name": "Entry point", "at": "0x420", "type": "hex32le" }],
+      "notes": "CPU: Hitachi SH-4 (little-endian); the load table at 0x360 puts the main program in RAM (base from its first entry)",
+      "disasm": { "cpu": "sh4", "base": "naomi" }
+    },
+    {
+      "id": "psx-bios", "name": "PlayStation BIOS",
+      "checks": [{ "at": "0x108", "text": "Sony Computer Entertainment" }],
+      "notes": "CPU: MIPS R3000A; also the BIOS of the PlayStation-based arcade boards (Namco System 11 / 12, ZN)",
+      "disasm": { "cpu": "mips-psx", "base": "0xBFC00000" }
+    },
+    {
+      "id": "lynx", "name": "Atari Lynx ROM (LNX)",
+      "checks": [{ "at": 0, "text": "LYNX" }],
+      "fields": [{ "name": "Title", "at": "0x0A", "len": 32, "type": "ascii" }, { "name": "Maker", "at": "0x2A", "len": 16, "type": "ascii" }],
+      "notes": "CPU: 65SC02"
+    },
+    {
+      "id": "a7800", "name": "Atari 7800 ROM",
+      "checks": [{ "at": 1, "text": "ATARI7800" }],
+      "fields": [{ "name": "Title", "at": "0x11", "len": 32, "type": "ascii" }],
+      "disasm": { "cpu": "6502", "base": "end64k" }
+    },
+    {
+      "id": "psx", "name": "PlayStation executable",
+      "checks": [{ "at": 0, "text": "PS-X EXE" }],
+      "fields": [{ "name": "Entry", "at": "0x10", "type": "hex32le" }, { "name": "Load address", "at": "0x18", "type": "hex32le" }],
+      "notes": "CPU: MIPS R3000 (not in the disassembler)"
+    },
+    {
+      "id": "pce", "name": "PC Engine HuCard (heuristic)",
+      "checks": [{ "check": "pce-reset" }],
+      "disasm": { "cpu": "65c02", "base": "0xE000" },
+      "notes": "No header: the reset vector of the first bank points into 0xE000-0xFFFF. CPU: HuC6280 (65C02 superset)",
+      "tiles": "pce-bg",
+      "weak": true, "confidence": "low"
+    }
+  ],
+  "cpus": [
+    { "id": "68000-vectors", "name": "68000 vector table at the start", "check": "m68k-vectors", "disasm": { "cpu": "68000", "base": "0" } },
+    { "id": "6502-vectors", "name": "6502 vectors at the end", "check": "m6502-vectors", "disasm": { "cpu": "6502", "base": "end64k" } },
+    { "id": "6809-vectors", "name": "6809 vectors at the end", "check": "m6809-vectors", "disasm": { "cpu": "6809", "base": "end64k" } },
+    { "id": "mcs51-vectors", "name": "8051 reset jump and interrupt vectors at the start", "check": "mcs51-vectors", "disasm": { "cpu": "mcs51", "base": "0" } },
+    { "id": "h8h-vectors", "name": "H8/300H / H8S vector table (advanced mode) at the start", "check": "h8h-vectors", "disasm": { "cpu": "h8s", "base": "0" } },
+    { "id": "h8-vectors", "name": "H8/300 vector table at the start", "check": "h8-vectors", "disasm": { "cpu": "h8", "base": "0" } },
+    { "id": "ppc403-boot", "name": "PowerPC 403 boot ROM (reset branch in the last word, at 0xFFFFFFFC)", "check": "ppc403-boot", "disasm": { "cpu": "ppc-403", "base": "top" } },
+    { "id": "mpc5xx-flash", "name": "Bosch MPC5xx engine controller flash (EDC16, MED9)", "check": "mpc5xx-flash", "disasm": { "cpu": "ppc-mpc5xx", "base": "0" } },
+    { "id": "mips-boot-le", "name": "MIPS boot ROM (reset at 0xBFC00000), little-endian", "check": "mips-boot-le", "disasm": { "cpu": "mips", "base": "0xBFC00000" } },
+    { "id": "mips-boot-be", "name": "MIPS boot ROM (reset at 0xBFC00000), big-endian", "check": "mips-boot-be", "disasm": { "cpu": "mips-be", "base": "0xBFC00000" } },
+    { "id": "z80-start", "name": "Z80 start code (di / jp / ld sp at 0)", "check": "z80-start", "disasm": { "cpu": "z80", "base": "0" } },
+    { "id": "mcs48-vectors", "name": "8048 (MCS-48) reset and interrupt entries at 0, 3 and 7", "check": "mcs48-vectors", "disasm": { "cpu": "mcs48", "base": "0" } },
+    { "id": "upd7810-vectors", "name": "uPD7810 reset and interrupt entries (0, 4, 8, 0x28)", "check": "upd7810-vectors", "disasm": { "cpu": "upd7810", "base": "0" } },
+    { "id": "tms9900-vectors", "name": "TMS9900 reset and interrupt vectors (workspace / PC pairs) at the start", "check": "tms9900-vectors", "disasm": { "cpu": "tms9900", "base": "0" } },
+    { "id": "c16x-vectors", "name": "C16x trap and interrupt vector table at 0 (jmpa / jmps slots)", "check": "c16x-vectors", "disasm": { "cpu": "c167", "base": "c16x" } },
+    { "id": "eec-iv", "name": "Ford EEC-IV program (8061): nop / di at 0x2000 and the interrupt vectors", "check": "eec-iv", "disasm": { "cpu": "eec8061", "base": "eec" } },
+    { "id": "eec-v-256", "name": "Ford EEC-V program (8065), 256 KB: banks 0, 1, 8, 9; reset at 0x82000", "check": "eec-v-256", "disasm": { "cpu": "eec8065-4x64", "base": "0" } },
+    { "id": "eec-v-112", "name": "Ford EEC-V program (8065), 112 KB: banks 1, 8; reset at 0x82000", "check": "eec-v-112", "disasm": { "cpu": "eec8065-2x56", "base": "0" } },
+    { "id": "eec-v-112r", "name": "Ford EEC-V program (8065), 112 KB: banks 8, 1; reset at 0x82000", "check": "eec-v-112r", "disasm": { "cpu": "eec8065-2x56r", "base": "0" } },
+    { "id": "tms32010-reset", "name": "TMS320C1x reset branch at word 0", "check": "tms32010-reset", "disasm": { "cpu": "tms32010", "base": "0" } },
+    { "id": "tms32025-reset", "name": "TMS320C2x reset branch at word 0", "check": "tms32025-reset", "disasm": { "cpu": "tms32025", "base": "0" } },
+    { "id": "x86-reset", "name": "x86 reset jump at the end (0xFFFF0)", "check": "x86-reset", "disasm": { "cpu": "8086", "base": "top20" } },
+    { "id": "arm-vectors", "name": "ARM exception vectors at the start", "check": "arm-vectors", "disasm": { "cpu": "arm", "base": "0" } },
+    { "id": "arm64-image", "name": "ARM64 Linux kernel image", "check": "arm64-image", "disasm": { "cpu": "a64", "base": "0" } },
+    { "id": "v810-reset", "name": "V810 reset vector at the end", "check": "v810-reset", "disasm": { "cpu": "v810", "base": "top" } },
+    { "id": "e132xs-reset", "name": "Hyperstone reset vector at the end", "check": "e132xs-reset", "disasm": { "cpu": "e132xs", "base": "top" } },
+    { "id": "transputer-boot", "name": "Transputer / ST20 boot jump in the last two bytes", "check": "transputer-boot", "disasm": { "cpu": "transputer", "base": "top31" } },
+    { "id": "transputer-stub", "name": "ST20 firmware update: boot stub (ldc; gcall) at the end of the data", "check": "transputer-stub", "disasm": { "cpu": "transputer", "base": "transputer-stub" } },
+    { "id": "aurix-bmhd", "name": "AURIX boot mode header (Infineon TriCore) at the start", "check": "aurix-bmhd", "disasm": { "cpu": "tricore", "base": "0xA0000000" } },
+    { "id": "tricore-boot-jump", "name": "TriCore flash image starting with a jump to its code (movh.a / lea / ji)", "check": "tricore-boot-jump", "disasm": { "cpu": "tricore", "base": "tricore-boot-jump" } }
+  ]
+}
