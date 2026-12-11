@@ -1,0 +1,30 @@
+romtopsy
+https://romtopsy.com
+Copyright 2026 Tomasz 'dox' Slanina
+https://doxdev.com
+
+Licensed under the Apache License, Version 2.0 (see the LICENSE file).
+Earlier versions, published under the name dview, were released under the MIT License.
+
+Product, company and platform names (Ford, Bosch, Nintendo, Sega, ...) are trademarks of their respective
+owners. They are used only to name the hardware and file formats romtopsy works with; romtopsy is not
+affiliated with or endorsed by any of them.
+
+The letters "Rt" of the logo (img/icon.svg, img/apple-touch-icon.png, src/ui/logo.js) are outlines of the
+Roboto Slab typeface, weight 900: Copyright 2018 The Roboto Slab Project Authors
+(https://github.com/googlefonts/robotoslab), licensed under the Apache License, Version 2.0.
+
+Sound decoders: no source code from other projects is included. The decoding algorithms and their constant
+tables were written anew from the descriptions in the following BSD-3-Clause licensed sources, which are
+credited here:
+- OKI ADPCM (src/core/audio/adpcm-oki.js): MAME devices/sound/okiadpcm.cpp,
+  copyright Andrew Gardner, Aaron Giles.
+- NEC uPD7759 ADPCM (src/core/audio/adpcm-upd7759.js): MAME devices/sound/upd7759.cpp,
+  copyright Juergen Buchmueller, Mike Balfour, Howie Cohen, Olivier Galibert, Aaron Giles.
+- Yamaha ADPCM-A and ADPCM-B (src/core/audio/adpcm-more.js): ymfm, copyright 2021 Aaron Giles.
+- Yamaha YMZ280B / AICA ADPCM step table (src/core/audio/adpcm-more.js): MAME devices/sound/ymz280b.cpp,
+  copyright Aaron Giles, and devices/sound/aica.cpp, copyright ElSemi, Deunan Knute, R. Belmont.
+- Namco C352 mu-law (src/core/audio/adpcm-more.js): MAME devices/sound/c352.cpp,
+  copyright R. Belmont, superctr.
+MAME: https://github.com/mamedev/mame. ymfm: https://github.com/aaronsgiles/ymfm.
+SNES BRR and PlayStation SPU ADPCM follow the public hardware documentation by nocash (fullsnes, psx-spx).
